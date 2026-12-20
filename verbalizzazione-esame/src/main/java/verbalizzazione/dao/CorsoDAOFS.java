@@ -19,8 +19,7 @@ public class CorsoDAOFS extends CorsoDAO {
     @Override
     protected void caricaCache() throws DAOException {
         File file = new File(PERCORSO);
-        try {
-            BufferedReader lettore = new BufferedReader(new FileReader(file));
+        try (BufferedReader lettore = new BufferedReader(new FileReader(file))) {
             String riga = lettore.readLine();       // intestazione: la saltiamo
             if (riga != null) {
                 riga = lettore.readLine();
@@ -31,7 +30,6 @@ public class CorsoDAOFS extends CorsoDAO {
                 }
                 riga = lettore.readLine();
             }
-            lettore.close();
         } catch (IOException e) {
             throw new DAOException("Errore nella lettura del file " + PERCORSO, e);
         }

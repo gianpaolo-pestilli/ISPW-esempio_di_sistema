@@ -27,8 +27,7 @@ public class VerbaleEsameDAOFS extends VerbaleEsameDAO {
     @Override
     protected void caricaConclusi() throws DAOException {
         File file = new File(PERCORSO);
-        try {
-            BufferedReader lettore = new BufferedReader(new FileReader(file));
+        try (BufferedReader lettore = new BufferedReader(new FileReader(file))) {
             String riga = lettore.readLine();       // intestazione: la saltiamo
             if (riga != null) {
                 riga = lettore.readLine();
@@ -39,7 +38,6 @@ public class VerbaleEsameDAOFS extends VerbaleEsameDAO {
                 }
                 riga = lettore.readLine();
             }
-            lettore.close();
         } catch (IOException e) {
             throw new DAOException("Errore nella lettura del file " + PERCORSO, e);
         }
@@ -71,11 +69,9 @@ public class VerbaleEsameDAOFS extends VerbaleEsameDAO {
                 verbale.firma()
         };
         File file = new File(PERCORSO);
-        try {
-            BufferedWriter scrittore = new BufferedWriter(new FileWriter(file, true));
+        try (BufferedWriter scrittore = new BufferedWriter(new FileWriter(file, true))) {
             scrittore.write(String.join(SEPARATORE, campi));
             scrittore.newLine();
-            scrittore.close();
         } catch (IOException e) {
             throw new DAOException("Errore nella scrittura del file " + PERCORSO, e);
         }

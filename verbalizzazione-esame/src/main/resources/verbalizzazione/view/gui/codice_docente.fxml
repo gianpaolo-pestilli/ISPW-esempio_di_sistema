@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #87CEEB;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="verbalizzazione.view.gui.ControllerGraficoCodiceDocente">
+   <children>
+      <Label alignment="CENTER" layoutX="0.0" layoutY="35.0" prefHeight="50.0" prefWidth="600.0" text="BENVENUTO/A NELLA VERBALIZZAZIONE ESAMI" textFill="#3844cf">
+         <font>
+            <Font name="System Bold" size="18.0" />
+         </font>
+      </Label>
+      <Label alignment="CENTER" layoutX="187.0" layoutY="145.0" prefWidth="226.0" text="CODICE DOCENTE">
+         <font>
+            <Font name="System Italic" size="13.0" />
+         </font>
+      </Label>
+      <TextField fx:id="codiceField" layoutX="187.0" layoutY="170.0" prefHeight="26.0" prefWidth="226.0" />
+      <Label fx:id="messaggioLabel" alignment="CENTER" layoutX="0.0" layoutY="210.0" prefHeight="30.0" prefWidth="600.0" textFill="#d95746" wrapText="true">
+         <font>
+            <Font name="System Bold" size="13.0" />
+         </font>
+      </Label>
+      <Button layoutX="120.0" layoutY="300.0" mnemonicParsing="false" onAction="#onEsciClick" prefHeight="45.0" prefWidth="160.0" style="-fx-background-color: white; -fx-border-color: #d95746; -fx-border-width: 2;" text="ESCI">
+         <font>
+            <Font name="System Bold" size="14.0" />
+         </font>
+      </Button>
+      <Button layoutX="320.0" layoutY="300.0" mnemonicParsing="false" onAction="#onAvantiClick" prefHeight="45.0" prefWidth="160.0" style="-fx-background-color: #2E8B57;" text="AVANTI" textFill="WHITE">
+         <font>
+            <Font name="System Bold" size="14.0" />
+         </font>
+      </Button>
+   </children>
+</AnchorPane>

@@ -1,0 +1,41 @@
+package verbalizzazione.view.gui;
+
+import verbalizzazione.bean.EsitoBean;
+import verbalizzazione.bean.VerbaleBean;
+import verbalizzazione.view.Schermata;
+
+import java.io.IOException;
+
+public abstract class ControllerGrafico {
+
+    private CoordinatorGUI coordinator;
+
+    protected ControllerGrafico() {
+        this.coordinator = null;
+    }
+
+    public void setCoordinator(CoordinatorGUI coordinator) {
+        this.coordinator = coordinator;
+        preparaSchermata();
+    }
+
+    protected abstract void preparaSchermata();
+
+    protected void cambiaSchermata(Schermata schermata) throws IOException {
+        this.coordinator.mostraSchermata(schermata);
+    }
+
+    protected VerbaleBean verbaleInCorso() {
+        return this.coordinator.verbaleInCorso();
+    }
+
+    protected EsitoBean ultimoEsito() {
+        return this.coordinator.ultimoEsito();
+    }
+
+    protected void registraEsito(EsitoBean esito) {
+        this.coordinator.registraEsito(esito);
+    }
+
+    protected void chiudiApplicazione() {this.coordinator.chiudi(); }
+}

@@ -10,46 +10,38 @@ import verbalizzazione.model.Voto;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 public class VerbaleEsameDAOFS extends VerbaleEsameDAO {
 
     private static final String PERCORSO = "src/main/resources/csv/verbali.csv";
     private static final String SEPARATORE = ";";
 
-    private boolean conclusiCaricati;
-
     VerbaleEsameDAOFS() {
         super();
-        this.conclusiCaricati = false;
     }
 
     @Override
-    public List<VerbaleEsame> getAll() throws DAOException {
-        caricaSeNecessario();
-        return super.getAll();
-    }
-
-    private void caricaSeNecessario() throws DAOException {
-        if (!this.conclusiCaricati) {
-            this.verbaliConclusi.clear();
-            try (BufferedReader lettore = new BufferedReader(new FileReader(PERCORSO, StandardCharsets.UTF_8))) {
-                String riga = lettore.readLine();
+    protected void caricaConclusi() throws DAOException {
+        File file = new File(PERCORSO);
+        try {
+            BufferedReader lettore = new BufferedReader(new FileReader(file));
+            String riga = lettore.readLine();       // intestazione: la saltiamo
+            if (riga != null) {
                 riga = lettore.readLine();
-                while (riga != null) {
-                    if (!riga.isBlank()) {
-                        this.verbaliConclusi.add(ricostruisci(riga.split(SEPARATORE)));
-                    }
-                    riga = lettore.readLine();
-                }
-            } catch (IOException e) {
-                throw new DAOException("Errore nella lettura del file " + PERCORSO, e);
             }
-            this.conclusiCaricati = true;
+            while (riga != null) {
+                if (!riga.isBlank()) {
+                    this.verbaliConclusi.add(ricostruisci(riga.split(SEPARATORE)));
+                }
+                riga = lettore.readLine();
+            }
+            lettore.close();
+        } catch (IOException e) {
+            throw new DAOException("Errore nella lettura del file " + PERCORSO, e);
         }
     }
 
@@ -78,10 +70,12 @@ public class VerbaleEsameDAOFS extends VerbaleEsameDAO {
                 voto.scalaDiRiferimento().name(),
                 verbale.firma()
         };
-        // FileWriter con true: la riga si aggiunge in fondo, senza riscrivere il file
-        try (BufferedWriter scrittore = new BufferedWriter(new FileWriter(PERCORSO, StandardCharsets.UTF_8, true))) {
+        File file = new File(PERCORSO);
+        try {
+            BufferedWriter scrittore = new BufferedWriter(new FileWriter(file, true));
             scrittore.write(String.join(SEPARATORE, campi));
             scrittore.newLine();
+            scrittore.close();
         } catch (IOException e) {
             throw new DAOException("Errore nella scrittura del file " + PERCORSO, e);
         }

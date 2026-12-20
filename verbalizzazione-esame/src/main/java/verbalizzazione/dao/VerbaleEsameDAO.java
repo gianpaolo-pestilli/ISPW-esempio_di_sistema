@@ -22,10 +22,12 @@ public class VerbaleEsameDAO {
 
     protected List<VerbaleEsame> verbaliInLavorazione;
     protected List<VerbaleEsame> verbaliConclusi;
+    protected boolean conclusiCaricati;
 
     VerbaleEsameDAO() {
         this.verbaliInLavorazione = new ArrayList<>();
         this.verbaliConclusi = new ArrayList<>();
+        this.conclusiCaricati = false;
     }
 
     public VerbaleEsame creaVerbale(String codiceProfessore, String matricola, String codiceCorso, int valutazione) throws DAOException {
@@ -40,17 +42,15 @@ public class VerbaleEsameDAO {
         return verbale;
     }
 
-
     public List<VerbaleEsame> getAllInLavorazione() {
         return new ArrayList<>(this.verbaliInLavorazione);
     }
 
-    /**
-     * Restituisce i verbali conclusi. Nella DEMO stanno solo in cache.
-     *
-     * @throws DAOException se la persistenza non è leggibile (lo lanciano le sottoclassi, come il DAO FS)
-     */
     public List<VerbaleEsame> getAll() throws DAOException {
+        if (!this.conclusiCaricati) {
+            caricaConclusi();
+            this.conclusiCaricati = true;
+        }
         return this.verbaliConclusi;
     }
 
@@ -66,9 +66,18 @@ public class VerbaleEsameDAO {
     }
 
     /**
+     * DEMO: non c'è persistenza, quindi non c'è niente da caricare.
+     *
+     * @throws DAOException se la persistenza non è leggibile
+     */
+    protected void caricaConclusi() throws DAOException {
+        // DEMO: niente da caricare
+    }
+
+    /**
      * DEMO: nessuna persistenza, la scrittura è vuota.
      *
-     * @throws DAOException se la scrittura fallisce (lo lanciano le sottoclassi, come il DAO FS)
+     * @throws DAOException se la scrittura fallisce
      */
     protected void scriviInPersistenza(VerbaleEsame verbale) throws DAOException {
         // DEMO: nessuna persistenza, la scrittura è vuota

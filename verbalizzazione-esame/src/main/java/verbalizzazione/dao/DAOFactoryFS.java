@@ -2,6 +2,10 @@ package verbalizzazione.dao;
 
 public class DAOFactoryFS extends DAOFactory {
 
+    protected DAOFactoryFS() {
+        super();
+    }
+
     @Override
     public ProfessoreDAO creaProfessoreDAO() {
         if (this.professoreDAO == null) {

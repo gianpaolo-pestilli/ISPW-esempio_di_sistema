@@ -14,7 +14,7 @@ public class ProfessoreDAO {
         this.cache = new ArrayList<>();
     }
 
-    // DEMO: fingiamo di trovare sempre il model richiesto nel 75% delle volte
+    // DEMO: fingiamo di trovare il model richiesto nel 75% dei casi
     public Professore getByCodice(String codice) throws DAOException {
         for (Professore elemento : this.cache) {
             if (elemento.codice().equals(codice)) {

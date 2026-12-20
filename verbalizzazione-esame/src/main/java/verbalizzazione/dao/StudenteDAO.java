@@ -14,7 +14,7 @@ public class StudenteDAO {
         this.cache = new ArrayList<>();
     }
 
-    // DEMO: fingiamo di trovare sempre il model richiesto nel 75% delle volte
+    // DEMO: fingiamo di trovare il model richiesto nel 75% dei casi
     public Studente getByMatricola(String matricola) throws DAOException {
         for (Studente elemento : this.cache) {
             if (elemento.matricola().equals(matricola)) {

@@ -50,4 +50,5 @@ Se il file manca o contiene valori non validi, l'applicazione parte in **CLI** c
 > Il codice ha uno scopo strettamente didattico e contiene semplificazioni volute; si può consultare per avere un'idea di come **dovrebbe apparire** il progetto finale.
 > 1. Si esorta, **dove possibile e qualora fossero migliori**, a intraprendere strade diverse da quella mostrata;
 > 2. Il codice non presenta la versione di persistenza realizzata tramite DB;
-> 3. Le schermate realizzate per la versione GUI sono state inserite SOLO per mostrare un altro modo di avvio dell'applicazione, quindi non rispettano in modo sempre rigoroso le regole di leggibilità e coerenza nello stile viste durante il corso. 
+> 3. Le schermate realizzate per la versione GUI sono state inserite SOLO per mostrare un altro modo di avvio dell'applicazione, quindi non rispettano in modo sempre rigoroso le regole di leggibilità e coerenza nello stile viste durante il corso;
+> 4. Il codice non presenta test. 

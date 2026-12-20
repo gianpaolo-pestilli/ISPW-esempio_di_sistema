@@ -31,7 +31,7 @@ public class ControllerGraficoCodiceDocente extends ControllerGrafico {
     }
 
     @FXML
-    private void onEsciClick() throws IOException {
+    private void onEsciClick() {
         chiudiApplicazione();
     }
 }

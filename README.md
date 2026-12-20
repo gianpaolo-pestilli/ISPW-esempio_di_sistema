@@ -12,7 +12,7 @@ Il repository raccoglie un caso d'uso modellato secondo il pattern **BCE**
 
 | Caso d'uso | Cartella |
 |------------|----------|
-| Verbalizzazione esame | `verbalizzazione-esame/` |
+| Verbalizza esame | `verbalizzazione-esame/` |
 
 Il professore compila il verbale, lo studente accetta o rifiuta il voto, il professore firma
 e la segreteria vidima. L'applicazione si apre sempre come professore: studente e segreteria

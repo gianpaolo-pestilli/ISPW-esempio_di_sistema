@@ -24,7 +24,7 @@
             <Font name="System Bold" size="13.0" />
          </font>
       </Label>
-      <Button layoutX="120.0" layoutY="300.0" mnemonicParsing="false" onAction="#onEsciClick" prefHeight="45.0" prefWidth="160.0" style="-fx-background-color: white; -fx-border-color: #d95746; -fx-border-width: 2;" text="ESCI">
+      <Button layoutX="120.0" layoutY="300.0" mnemonicParsing="false" onAction="#onIndietroClick" prefHeight="45.0" prefWidth="160.0" style="-fx-background-color: white; -fx-border-color: #d95746; -fx-border-width: 2;" text="INDIETRO">
          <font>
             <Font name="System Bold" size="14.0" />
          </font>

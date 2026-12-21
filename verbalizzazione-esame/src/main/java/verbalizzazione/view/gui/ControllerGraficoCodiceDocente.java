@@ -3,7 +3,9 @@ package verbalizzazione.view.gui;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import verbalizzazione.controller.VerbalizzazioneEsameController;
 import verbalizzazione.exception.BeanException;
+import verbalizzazione.exception.ControllerException;
 import verbalizzazione.view.Schermata;
 
 import java.io.IOException;
@@ -24,14 +26,17 @@ public class ControllerGraficoCodiceDocente extends ControllerGrafico {
     private void onAvantiClick() throws IOException {
         try {
             verbaleInCorso().setCodiceProfessore(this.codiceField.getText());
+
+            new VerbalizzazioneEsameController().verbaliDaFirmare(verbaleInCorso());
+
             cambiaSchermata(Schermata.MENU);
-        } catch (BeanException e) {
+        } catch (BeanException | ControllerException e) {
             this.messaggioLabel.setText(e.getMessage());
         }
     }
 
     @FXML
-    private void onEsciClick() {
-        chiudiApplicazione();
+    private void onIndietroClick() throws IOException {
+        logout();
     }
 }

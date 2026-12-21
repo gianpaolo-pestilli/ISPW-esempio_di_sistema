@@ -1,6 +1,7 @@
 package verbalizzazione.view.gui;
 
 import verbalizzazione.bean.EsitoBean;
+import verbalizzazione.bean.StudenteBean;
 import verbalizzazione.bean.VerbaleBean;
 import verbalizzazione.view.Schermata;
 
@@ -25,8 +26,16 @@ public abstract class ControllerGrafico {
         this.coordinator.mostraSchermata(schermata);
     }
 
+    protected void logout() throws IOException {
+        this.coordinator.logout();
+    }
+
     protected VerbaleBean verbaleInCorso() {
         return this.coordinator.verbaleInCorso();
+    }
+
+    protected StudenteBean studente() {
+        return this.coordinator.studente();
     }
 
     protected EsitoBean ultimoEsito() {
@@ -37,5 +46,7 @@ public abstract class ControllerGrafico {
         this.coordinator.registraEsito(esito);
     }
 
-    protected void chiudiApplicazione() {this.coordinator.chiudi(); }
+    protected void chiudiApplicazione() {
+        this.coordinator.chiudi();
+    }
 }

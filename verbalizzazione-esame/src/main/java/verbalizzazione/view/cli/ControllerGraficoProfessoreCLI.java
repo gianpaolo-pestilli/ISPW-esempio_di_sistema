@@ -1,12 +1,14 @@
 package verbalizzazione.view.cli;
 
-import verbalizzazione.bean.DecisioneBean;
 import verbalizzazione.bean.EsitoBean;
+import verbalizzazione.bean.RiepilogoVerbaleBean;
 import verbalizzazione.bean.VerbaleBean;
 import verbalizzazione.controller.VerbalizzazioneEsameController;
 import verbalizzazione.exception.BeanException;
 import verbalizzazione.exception.ControllerException;
 import verbalizzazione.view.Schermata;
+
+import java.util.List;
 
 public class ControllerGraficoProfessoreCLI {
 
@@ -24,6 +26,7 @@ public class ControllerGraficoProfessoreCLI {
         this.ultimoEsito = new EsitoBean("");
     }
 
+    // Quando questo metodo termina si torna alla scelta del ruolo (logout)
     public void avvia() {
         while (true) {
             switch (this.corrente) {
@@ -31,10 +34,9 @@ public class ControllerGraficoProfessoreCLI {
                 case MENU -> this.corrente = schermataMenu();
                 case STUDENTE_CORSO -> this.corrente = schermataStudenteCorso();
                 case VOTO -> this.corrente = schermataVoto();
-                case FIRMA -> this.corrente = schermataFirma();
+                case VERBALI_DA_FIRMARE -> this.corrente = schermataVerbaliDaFirmare();
                 case ESITO -> this.corrente = schermataEsito();
-                case USCITA -> {
-                    this.view.mostra("Arrivederci!");
+                default -> {
                     return;
                 }
             }
@@ -43,14 +45,16 @@ public class ControllerGraficoProfessoreCLI {
 
     private Schermata schermataCodiceDocente() {
         this.view.mostraIntestazione("VERBALIZZAZIONE ESAMI");
-        String codice = this.view.chiedi("Codice docente (0 per uscire):");
+        String codice = this.view.chiedi("Codice docente (0 per tornare alla scelta del ruolo):");
         if (codice.trim().equals(INDIETRO)) {
-            return Schermata.USCITA;
+            return Schermata.SCELTA_RUOLO;
         }
         try {
             this.verbaleInCorso.setCodiceProfessore(codice);
+            // Primo passo del professore: chiedere i suoi verbali da firmare verifica anche il codice
+            new VerbalizzazioneEsameController().verbaliDaFirmare(this.verbaleInCorso);
             return Schermata.MENU;
-        } catch (BeanException e) {
+        } catch (BeanException | ControllerException e) {
             this.view.mostraErrore(e.getMessage());
             return Schermata.CODICE_DOCENTE;
         }
@@ -59,11 +63,13 @@ public class ControllerGraficoProfessoreCLI {
     private Schermata schermataMenu() {
         this.view.mostraIntestazione("MENU - professore " + this.verbaleInCorso.getCodiceProfessore());
         this.view.mostra("1) Verbalizza esame");
-        this.view.mostra("0) Indietro");
+        this.view.mostra("2) Verbali da firmare");
+        this.view.mostra("0) Logout");
         String scelta = this.view.chiedi("Scelta:").trim();
         switch (scelta) {
             case "1" -> {return Schermata.STUDENTE_CORSO;}
-            case INDIETRO -> {return Schermata.CODICE_DOCENTE;}
+            case "2" -> {return Schermata.VERBALI_DA_FIRMARE;}
+            case INDIETRO -> {return Schermata.SCELTA_RUOLO;}
             default -> {
                 this.view.mostraErrore("Scelta non valida");
                 return Schermata.MENU;
@@ -101,11 +107,7 @@ public class ControllerGraficoProfessoreCLI {
         try {
             this.verbaleInCorso.setVoto(voto);
             VerbalizzazioneEsameController controller = new VerbalizzazioneEsameController();
-            DecisioneBean decisione = controller.compilaVerbale(this.verbaleInCorso);
-            if (decisione.isPositiva()) {
-                return Schermata.FIRMA;
-            }
-            this.ultimoEsito = new EsitoBean("Lo studente ha rifiutato il voto: verbale scartato");
+            this.ultimoEsito = controller.compilaVerbale(this.verbaleInCorso);
             return Schermata.ESITO;
         } catch (BeanException | ControllerException e) {
             this.view.mostraErrore(e.getMessage());
@@ -113,35 +115,41 @@ public class ControllerGraficoProfessoreCLI {
         }
     }
 
-    private Schermata schermataFirma() {
-        this.view.mostraIntestazione("FIRMA DEL VERBALE");
-        this.view.mostra("Studente: " + this.verbaleInCorso.getMatricola());
-        this.view.mostra("Corso: " + this.verbaleInCorso.getCodiceCorso());
-        this.view.mostra("Voto: " + this.verbaleInCorso.getVotoDaMostrare());
-        this.view.mostra("Lo studente ha accettato il voto.");
-        this.view.mostra("1) Firma il verbale");
-        this.view.mostra("0) Indietro (annulla la verbalizzazione)");
-        String scelta = this.view.chiedi("Scelta:").trim();
+    private Schermata schermataVerbaliDaFirmare() {
+        this.view.mostraIntestazione("VERBALI DA FIRMARE");
         VerbalizzazioneEsameController controller = new VerbalizzazioneEsameController();
+        List<RiepilogoVerbaleBean> verbali;
         try {
-            switch (scelta) {
-                case "1" -> {
-                    this.ultimoEsito = controller.firmaVerbale(this.verbaleInCorso);
-                    return Schermata.ESITO;
-                }
-                case INDIETRO -> {
-                    controller.annullaVerbale(this.verbaleInCorso);
-                    return Schermata.VOTO;
-                }
-                default -> {
-                    this.view.mostraErrore("Scelta non valida");
-                    return Schermata.FIRMA;
-                }
-            }
+            verbali = controller.verbaliDaFirmare(this.verbaleInCorso);
         } catch (ControllerException e) {
-            this.ultimoEsito = new EsitoBean(e.getMessage());
-            return Schermata.ESITO;
+            this.view.mostraErrore(e.getMessage());
+            return Schermata.MENU;
         }
+        if (verbali.isEmpty()) {
+            this.view.mostra("Nessun verbale da firmare.");
+        }
+        for (int i = 0; i < verbali.size(); i++) {
+            this.view.mostra((i + 1) + ") studente " + verbali.get(i).getMatricola() + " - corso "
+                    + verbali.get(i).getCodiceCorso() + " - voto " + verbali.get(i).getVoto());
+        }
+        String scelta = this.view.chiedi("Numero del verbale da firmare (0 per tornare al menu):").trim();
+        if (scelta.equals(INDIETRO)) {
+            return Schermata.MENU;
+        }
+        String sceltaNonValida = "Scelta non valida";
+        try {
+            int numero = Integer.parseInt(scelta);
+            if (numero < 1 || numero > verbali.size()) {
+                this.view.mostraErrore(sceltaNonValida);
+                return Schermata.VERBALI_DA_FIRMARE;
+            }
+            this.view.mostra(controller.firmaVerbale(verbali.get(numero - 1)).getMessaggio());
+        } catch (NumberFormatException e) {
+            this.view.mostraErrore(sceltaNonValida);
+        } catch (ControllerException e) {
+            this.view.mostraErrore(e.getMessage());
+        }
+        return Schermata.VERBALI_DA_FIRMARE;
     }
 
     private Schermata schermataEsito() {

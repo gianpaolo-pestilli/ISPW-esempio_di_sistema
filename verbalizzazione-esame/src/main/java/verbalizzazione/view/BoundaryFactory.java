@@ -24,5 +24,7 @@ public abstract class BoundaryFactory {
 
     public abstract BoundaryStudente creaBoundaryStudente();
 
+    public abstract BoundaryProfessore creaBoundaryProfessore();
+
     public abstract BoundarySegreteria creaBoundarySegreteria();
 }

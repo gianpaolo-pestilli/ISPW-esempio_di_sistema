@@ -22,7 +22,12 @@ public class ControllerGraficoMenu extends ControllerGrafico {
     }
 
     @FXML
-    private void onIndietroClick() throws IOException {
-        cambiaSchermata(Schermata.CODICE_DOCENTE);
+    private void onVerbaliDaFirmareClick() throws IOException {
+        cambiaSchermata(Schermata.VERBALI_DA_FIRMARE);
+    }
+
+    @FXML
+    private void onLogoutClick() throws IOException {
+        logout();
     }
 }

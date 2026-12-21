@@ -16,18 +16,17 @@ public class ViewSegreteriaCLI {
         this.reset = "\u001B[0m";
     }
 
-    public void mostraRichiesta(String matricola, String codiceCorso, String voto, String codiceProfessore, String firma) {
+    public void mostraIntestazione(String titolo) {
         System.out.println();
-        System.out.println(this.rosa + "===== SEGRETERIA =====");
-        System.out.println("Studente: " + matricola);
-        System.out.println("Corso: " + codiceCorso);
-        System.out.println("Voto: " + voto);
-        System.out.println("Professore: " + codiceProfessore);
-        System.out.println("Firma: " + firma + this.reset);
+        System.out.println(this.rosa + "===== " + titolo + " =====" + this.reset);
     }
 
-    public String chiediVidimazione() {
-        System.out.print(this.rosa + "Vidimare il verbale? (s/n) " + this.reset);
+    public void mostra(String testo) {
+        System.out.println(this.rosa + testo + this.reset);
+    }
+
+    public String chiedi(String domanda) {
+        System.out.print(this.rosa + domanda + " " + this.reset);
         return this.console.nextLine();
     }
 

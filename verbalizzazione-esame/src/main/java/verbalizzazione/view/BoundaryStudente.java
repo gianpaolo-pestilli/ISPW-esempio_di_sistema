@@ -1,9 +1,7 @@
 package verbalizzazione.view;
 
-import verbalizzazione.bean.DecisioneBean;
-import verbalizzazione.bean.PropostaVotoBean;
-import verbalizzazione.exception.ViewException;
+import verbalizzazione.bean.RiepilogoVerbaleBean;
 
 public interface BoundaryStudente {
-    DecisioneBean richiestaApprovazione(PropostaVotoBean proposta) throws ViewException;
+    void notificaVotoDaApprovare(RiepilogoVerbaleBean verbale);
 }

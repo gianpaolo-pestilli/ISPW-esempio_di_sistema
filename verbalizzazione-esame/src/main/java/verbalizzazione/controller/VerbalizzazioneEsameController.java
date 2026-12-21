@@ -2,94 +2,159 @@ package verbalizzazione.controller;
 
 import verbalizzazione.bean.DecisioneBean;
 import verbalizzazione.bean.EsitoBean;
-import verbalizzazione.bean.PropostaVidimazioneBean;
-import verbalizzazione.bean.PropostaVotoBean;
+import verbalizzazione.bean.RiepilogoVerbaleBean;
+import verbalizzazione.bean.StudenteBean;
 import verbalizzazione.bean.VerbaleBean;
 import verbalizzazione.dao.DAOFactory;
 import verbalizzazione.dao.VerbaleEsameDAO;
 import verbalizzazione.exception.ControllerException;
 import verbalizzazione.exception.DAOException;
-import verbalizzazione.exception.ViewException;
 import verbalizzazione.model.VerbaleEsame;
 import verbalizzazione.view.BoundaryFactory;
-import verbalizzazione.view.BoundarySegreteria;
-import verbalizzazione.view.BoundaryStudente;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class VerbalizzazioneEsameController {
 
-    public DecisioneBean compilaVerbale(VerbaleBean datiVerbale) throws ControllerException {
-        VerbaleEsameDAO verbaleDAO = DAOFactory.getInstance().creaVerbaleEsameDAO();
+    // ---------- Professore ----------
 
-        VerbaleEsame verbale;
+    public EsitoBean compilaVerbale(VerbaleBean datiVerbale) throws ControllerException {
+        VerbaleEsameDAO verbaleDAO = DAOFactory.getInstance().creaVerbaleEsameDAO();
         try {
-            verbale = verbaleDAO.creaVerbale(datiVerbale.getCodiceProfessore(), datiVerbale.getMatricola(),
+            for (VerbaleEsame verbale : verbaleDAO.getAllInLavorazione()) {
+                if (verbale.riguarda(datiVerbale.getMatricola(), datiVerbale.getCodiceCorso())) {
+                    throw new ControllerException("Esiste già un verbale in lavorazione per lo studente "
+                            + datiVerbale.getMatricola() + " e il corso " + datiVerbale.getCodiceCorso());
+                }
+            }
+            VerbaleEsame verbale = verbaleDAO.creaVerbale(datiVerbale.getCodiceProfessore(), datiVerbale.getMatricola(),
                     datiVerbale.getCodiceCorso(), datiVerbale.getVoto());
+            BoundaryFactory.getInstance().creaBoundaryStudente().notificaVotoDaApprovare(riepilogo(verbale));
+            return new EsitoBean("Verbale inviato allo studente " + verbale.matricolaStudente() + " per l'approvazione");
         } catch (DAOException e) {
             throw new ControllerException("Impossibile compilare il verbale: " + e.getMessage(), e);
         }
-
-        PropostaVotoBean proposta = new PropostaVotoBean(verbale.codiceCorso(), verbale.descrizioneVoto());
-        DecisioneBean decisione;
-        try {
-            BoundaryStudente boundaryStudente = BoundaryFactory.getInstance().creaBoundaryStudente();
-            decisione = boundaryStudente.richiestaApprovazione(proposta);
-        } catch (ViewException e) {
-            verbaleDAO.scarta(verbale);
-            throw new ControllerException("Impossibile contattare lo studente: " + e.getMessage(), e);
-        }
-
-        verbale.registraDecisione(decisione.isPositiva());
-        if (!verbale.accettato()) {
-            verbaleDAO.scarta(verbale);
-        }
-        return decisione;
     }
 
-    public EsitoBean firmaVerbale(VerbaleBean datiVerbale) throws ControllerException {
-        VerbaleEsameDAO verbaleDAO = DAOFactory.getInstance().creaVerbaleEsameDAO();
-        VerbaleEsame verbale = cercaVerbaleInLavorazione(verbaleDAO, datiVerbale);
-
-        verbale.validaDalProfessore();
-
-        PropostaVidimazioneBean proposta = new PropostaVidimazioneBean(verbale.matricolaStudente(),
-                verbale.codiceCorso(), verbale.codiceVerbalizzante(), verbale.descrizioneVoto(), verbale.firma());
-        DecisioneBean vidimazione;
+    public List<RiepilogoVerbaleBean> verbaliDaFirmare(VerbaleBean datiProfessore) throws ControllerException {
         try {
-            BoundarySegreteria boundarySegreteria = BoundaryFactory.getInstance().creaBoundarySegreteria();
-            vidimazione = boundarySegreteria.richiestaVidimazione(proposta);
-        } catch (ViewException e) {
-            verbaleDAO.scarta(verbale);
-            throw new ControllerException("Impossibile contattare la segreteria: " + e.getMessage(), e);
-        }
-
-        if (!vidimazione.isPositiva()) {
-            verbaleDAO.scarta(verbale);
-            return new EsitoBean("Verbale scartato: la segreteria non lo ha vidimato");
-        }
-
-        verbale.vidima();
-        try {
-            verbaleDAO.salva(verbale);
+            // Se il codice non esiste, il DAO lancia l'eccezione
+            DAOFactory.getInstance().creaProfessoreDAO().getByCodice(datiProfessore.getCodiceProfessore());
+            List<RiepilogoVerbaleBean> risultato = new ArrayList<>();
+            for (VerbaleEsame verbale : DAOFactory.getInstance().creaVerbaleEsameDAO().getAllInLavorazione()) {
+                if (verbale.daFirmare() && verbale.redattoDa(datiProfessore.getCodiceProfessore())) {
+                    risultato.add(riepilogo(verbale));
+                }
+            }
+            return risultato;
         } catch (DAOException e) {
-            throw new ControllerException("Verbale vidimato ma non registrato: " + e.getMessage(), e);
+            throw new ControllerException("Impossibile recuperare i verbali da firmare: " + e.getMessage(), e);
         }
-        return new EsitoBean("Verbale registrato: studente " + verbale.matricolaStudente() + ", corso "
-                + verbale.codiceCorso() + ", voto " + verbale.descrizioneVoto());
     }
 
-    public void annullaVerbale(VerbaleBean datiVerbale) throws ControllerException {
+    public EsitoBean firmaVerbale(RiepilogoVerbaleBean daFirmare) throws ControllerException {
         VerbaleEsameDAO verbaleDAO = DAOFactory.getInstance().creaVerbaleEsameDAO();
-        VerbaleEsame verbale = cercaVerbaleInLavorazione(verbaleDAO, datiVerbale);
-        verbaleDAO.scarta(verbale);
+        try {
+            VerbaleEsame verbale = cercaVerbaleInLavorazione(verbaleDAO, daFirmare.getMatricola(), daFirmare.getCodiceCorso());
+            if (!verbale.daFirmare()) {
+                throw new ControllerException("Il verbale non è in attesa di firma");
+            }
+            verbale.validaDalProfessore();
+            verbaleDAO.aggiorna(verbale);
+            BoundaryFactory.getInstance().creaBoundarySegreteria().notificaVerbaleDaVidimare(riepilogo(verbale));
+            return new EsitoBean("Verbale firmato e inviato alla segreteria");
+        } catch (DAOException e) {
+            throw new ControllerException("Impossibile firmare il verbale: " + e.getMessage(), e);
+        }
     }
 
-    private VerbaleEsame cercaVerbaleInLavorazione(VerbaleEsameDAO verbaleDAO, VerbaleBean datiVerbale) throws ControllerException {
+    // ---------- Studente ----------
+
+    public List<RiepilogoVerbaleBean> votiDaApprovare(StudenteBean studente) throws ControllerException {
+        try {
+            // Se la matricola non esiste, il DAO lancia l'eccezione
+            DAOFactory.getInstance().creaStudenteDAO().getByMatricola(studente.getMatricola());
+            List<RiepilogoVerbaleBean> risultato = new ArrayList<>();
+            for (VerbaleEsame verbale : DAOFactory.getInstance().creaVerbaleEsameDAO().getAllInLavorazione()) {
+                if (verbale.inAttesaDiDecisione() && verbale.riguardaStudente(studente.getMatricola())) {
+                    risultato.add(riepilogo(verbale));
+                }
+            }
+            return risultato;
+        } catch (DAOException e) {
+            throw new ControllerException("Impossibile recuperare i voti da approvare: " + e.getMessage(), e);
+        }
+    }
+
+    public EsitoBean registraDecisione(DecisioneBean decisione) throws ControllerException {
+        VerbaleEsameDAO verbaleDAO = DAOFactory.getInstance().creaVerbaleEsameDAO();
+        try {
+            VerbaleEsame verbale = cercaVerbaleInLavorazione(verbaleDAO, decisione.getMatricola(), decisione.getCodiceCorso());
+            if (!verbale.inAttesaDiDecisione()) {
+                throw new ControllerException("Il voto non è in attesa di decisione");
+            }
+            verbale.registraDecisione(decisione.isPositiva());
+            if (verbale.accettato()) {
+                verbaleDAO.aggiorna(verbale);
+            } else {
+                verbaleDAO.scarta(verbale);
+            }
+            BoundaryFactory.getInstance().creaBoundaryProfessore().notificaDecisioneStudente(decisione);
+            return new EsitoBean(decisione.isPositiva() ? "Voto accettato" : "Voto rifiutato: verbale scartato");
+        } catch (DAOException e) {
+            throw new ControllerException("Impossibile registrare la decisione: " + e.getMessage(), e);
+        }
+    }
+
+    // ---------- Segreteria ----------
+
+    public List<RiepilogoVerbaleBean> verbaliDaVidimare() throws ControllerException {
+        try {
+            List<RiepilogoVerbaleBean> risultato = new ArrayList<>();
+            for (VerbaleEsame verbale : DAOFactory.getInstance().creaVerbaleEsameDAO().getAllInLavorazione()) {
+                if (verbale.daVidimare()) {
+                    risultato.add(riepilogo(verbale));
+                }
+            }
+            return risultato;
+        } catch (DAOException e) {
+            throw new ControllerException("Impossibile recuperare i verbali da vidimare: " + e.getMessage(), e);
+        }
+    }
+
+    public EsitoBean vidimaVerbale(DecisioneBean vidimazione) throws ControllerException {
+        VerbaleEsameDAO verbaleDAO = DAOFactory.getInstance().creaVerbaleEsameDAO();
+        try {
+            VerbaleEsame verbale = cercaVerbaleInLavorazione(verbaleDAO, vidimazione.getMatricola(), vidimazione.getCodiceCorso());
+            if (!verbale.daVidimare()) {
+                throw new ControllerException("Il verbale non è in attesa di vidimazione");
+            }
+            if (!vidimazione.isPositiva()) {
+                verbaleDAO.scarta(verbale);
+                return new EsitoBean("Verbale scartato: non vidimato");
+            }
+            verbale.vidima();
+            verbaleDAO.salva(verbale);
+            return new EsitoBean("Verbale vidimato e registrato");
+        } catch (DAOException e) {
+            throw new ControllerException("Impossibile completare la vidimazione: " + e.getMessage(), e);
+        }
+    }
+
+
+    private VerbaleEsame cercaVerbaleInLavorazione(VerbaleEsameDAO verbaleDAO, String matricola, String codiceCorso)
+            throws DAOException, ControllerException {
         for (VerbaleEsame verbale : verbaleDAO.getAllInLavorazione()) {
-            if (verbale.riguarda(datiVerbale.getMatricola(), datiVerbale.getCodiceCorso())) {
+            if (verbale.riguarda(matricola, codiceCorso)) {
                 return verbale;
             }
         }
-        throw new ControllerException("Nessun verbale in lavorazione per lo studente " + datiVerbale.getMatricola()
-                + " e il corso " + datiVerbale.getCodiceCorso());
+        throw new ControllerException("Nessun verbale in lavorazione per lo studente " + matricola + " e il corso " + codiceCorso);
+    }
+
+    private RiepilogoVerbaleBean riepilogo(VerbaleEsame verbale) {
+        return new RiepilogoVerbaleBean(verbale.matricolaStudente(), verbale.codiceCorso(),
+                verbale.codiceVerbalizzante(), verbale.descrizioneVoto(), verbale.firma());
     }
 }

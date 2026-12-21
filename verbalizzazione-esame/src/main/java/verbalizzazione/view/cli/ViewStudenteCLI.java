@@ -16,15 +16,17 @@ public class ViewStudenteCLI {
         this.reset = "\u001B[0m";
     }
 
-    public void mostraProposta(String codiceCorso, String voto) {
+    public void mostraIntestazione(String titolo) {
         System.out.println();
-        System.out.println(this.blu + "===== STUDENTE =====");
-        System.out.println("Corso: " + codiceCorso);
-        System.out.println("Voto proposto: " + voto + this.reset);
+        System.out.println(this.blu + "===== " + titolo + " =====" + this.reset);
     }
 
-    public String chiediDecisione() {
-        System.out.print(this.blu + "Accetti il voto? (s/n) " + this.reset);
+    public void mostra(String testo) {
+        System.out.println(this.blu + testo + this.reset);
+    }
+
+    public String chiedi(String domanda) {
+        System.out.print(this.blu + domanda + " " + this.reset);
         return this.console.nextLine();
     }
 

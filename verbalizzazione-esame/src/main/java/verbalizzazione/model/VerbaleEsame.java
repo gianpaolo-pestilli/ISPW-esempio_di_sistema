@@ -47,6 +47,31 @@ public class VerbaleEsame {
         this.vidimato = true;
     }
 
+    // A che punto è il verbale nel caso d'uso
+    public boolean inAttesaDiDecisione() {
+        return !this.votoAccettato;
+    }
+
+    public boolean daFirmare() {
+        return this.votoAccettato && !firmato();
+    }
+
+    public boolean daVidimare() {
+        return firmato() && !this.vidimato;
+    }
+
+    public boolean firmato() {
+        return !this.firma.isEmpty();
+    }
+
+    public boolean riguardaStudente(String matricola) {
+        return this.studente.matricola().equals(matricola);
+    }
+
+    public boolean redattoDa(String codiceProfessore) {
+        return this.verbalizzante.codice().equals(codiceProfessore);
+    }
+
     public boolean riguarda(String matricola, String codiceCorso) {
         return this.studente.matricola().equals(matricola) && this.corso.codice().equals(codiceCorso);
     }
@@ -78,6 +103,4 @@ public class VerbaleEsame {
     public String firma() {
         return this.firma;
     }
-
-    public boolean isVidimato(){return this.vidimato;} // Inserito solo per evitare smell di SonarCloud
 }

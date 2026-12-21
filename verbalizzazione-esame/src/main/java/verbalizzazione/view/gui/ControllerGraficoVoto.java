@@ -3,8 +3,6 @@ package verbalizzazione.view.gui;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import verbalizzazione.bean.DecisioneBean;
-import verbalizzazione.bean.EsitoBean;
 import verbalizzazione.controller.VerbalizzazioneEsameController;
 import verbalizzazione.exception.BeanException;
 import verbalizzazione.exception.ControllerException;
@@ -34,13 +32,8 @@ public class ControllerGraficoVoto extends ControllerGrafico {
         try {
             verbaleInCorso().setVoto(this.votoField.getText());
             VerbalizzazioneEsameController controller = new VerbalizzazioneEsameController();
-            DecisioneBean decisione = controller.compilaVerbale(verbaleInCorso());
-            if (decisione.isPositiva()) {
-                cambiaSchermata(Schermata.FIRMA);
-            } else {
-                registraEsito(new EsitoBean("Lo studente ha rifiutato il voto: verbale scartato"));
-                cambiaSchermata(Schermata.ESITO);
-            }
+            registraEsito(controller.compilaVerbale(verbaleInCorso()));
+            cambiaSchermata(Schermata.ESITO);
         } catch (BeanException | ControllerException e) {
             this.messaggioLabel.setText(e.getMessage());
         }

@@ -2,6 +2,7 @@ package verbalizzazione.view.cli;
 
 import verbalizzazione.view.Avvio;
 import verbalizzazione.view.BoundaryFactory;
+import verbalizzazione.view.BoundaryProfessore;
 import verbalizzazione.view.BoundarySegreteria;
 import verbalizzazione.view.BoundaryStudente;
 
@@ -18,11 +19,16 @@ public class BoundaryFactoryCLI extends BoundaryFactory {
 
     @Override
     public BoundaryStudente creaBoundaryStudente() {
-        return new ControllerGraficoStudenteCLI();
+        return new BoundaryStudenteCLI();
+    }
+
+    @Override
+    public BoundaryProfessore creaBoundaryProfessore() {
+        return new BoundaryProfessoreCLI();
     }
 
     @Override
     public BoundarySegreteria creaBoundarySegreteria() {
-        return new ControllerGraficoSegreteriaCLI();
+        return new BoundarySegreteriaCLI();
     }
 }

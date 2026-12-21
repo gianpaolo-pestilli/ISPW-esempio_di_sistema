@@ -11,26 +11,22 @@ import verbalizzazione.model.Voto;
 import java.util.ArrayList;
 import java.util.List;
 
-/*
- *    Due cache:
- *     - verbaliInLavorazione: verbali del caso d'uso in corso, non vanno mai in persistenza.
- *       È qui che il controller (stateless) ritrova il verbale tra uno step e l'altro;
- *     - verbaliConclusi: verbali registrati, chi li vuole leggere li trova senza
- *       andare in persistenza.
- */
 public class VerbaleEsameDAO {
 
     protected List<VerbaleEsame> verbaliInLavorazione;
     protected List<VerbaleEsame> verbaliConclusi;
+    protected boolean inLavorazioneCaricati;
     protected boolean conclusiCaricati;
 
     VerbaleEsameDAO() {
         this.verbaliInLavorazione = new ArrayList<>();
         this.verbaliConclusi = new ArrayList<>();
+        this.inLavorazioneCaricati = false;
         this.conclusiCaricati = false;
     }
 
     public VerbaleEsame creaVerbale(String codiceProfessore, String matricola, String codiceCorso, int valutazione) throws DAOException {
+        assicuraInLavorazioneCaricati();
         DAOFactory factory = DAOFactory.getInstance();
         Professore professore = factory.creaProfessoreDAO().getByCodice(codiceProfessore);
         Studente studente = factory.creaStudenteDAO().getByMatricola(matricola);
@@ -39,10 +35,12 @@ public class VerbaleEsameDAO {
 
         VerbaleEsame verbale = new VerbaleEsame(studente, corso, professore, voto);
         this.verbaliInLavorazione.add(verbale);
+        scriviInLavorazione();
         return verbale;
     }
 
-    public List<VerbaleEsame> getAllInLavorazione() {
+    public List<VerbaleEsame> getAllInLavorazione() throws DAOException {
+        assicuraInLavorazioneCaricati();
         return new ArrayList<>(this.verbaliInLavorazione);
     }
 
@@ -54,15 +52,42 @@ public class VerbaleEsameDAO {
         return this.verbaliConclusi;
     }
 
-    // Prima si aggiorna la cache, poi si scrive in persistenza
-    public void salva(VerbaleEsame verbale) throws DAOException {
-        this.verbaliInLavorazione.remove(verbale);
-        this.verbaliConclusi.add(verbale);
-        scriviInPersistenza(verbale);
+    public void aggiorna(VerbaleEsame verbale) throws DAOException {
+        assicuraInLavorazioneCaricati();
+        if (this.verbaliInLavorazione.contains(verbale)) {
+            scriviInLavorazione();
+        }
     }
 
-    public void scarta(VerbaleEsame verbale) {
+
+    public void salva(VerbaleEsame verbale) throws DAOException {
+        assicuraInLavorazioneCaricati();
         this.verbaliInLavorazione.remove(verbale);
+        this.verbaliConclusi.add(verbale);
+        scriviConcluso(verbale);
+        scriviInLavorazione();
+    }
+
+    public void scarta(VerbaleEsame verbale) throws DAOException {
+        assicuraInLavorazioneCaricati();
+        this.verbaliInLavorazione.remove(verbale);
+        scriviInLavorazione();
+    }
+
+    private void assicuraInLavorazioneCaricati() throws DAOException {
+        if (!this.inLavorazioneCaricati) {
+            caricaInLavorazione();
+            this.inLavorazioneCaricati = true;
+        }
+    }
+
+    /**
+     * DEMO: non c'è persistenza, quindi non c'è niente da caricare.
+     *
+     * @throws DAOException se la persistenza non è leggibile
+     */
+    protected void caricaInLavorazione() throws DAOException {
+        // DEMO: niente da caricare
     }
 
     /**
@@ -79,7 +104,16 @@ public class VerbaleEsameDAO {
      *
      * @throws DAOException se la scrittura fallisce
      */
-    protected void scriviInPersistenza(VerbaleEsame verbale) throws DAOException {
+    protected void scriviInLavorazione() throws DAOException {
+        // DEMO: nessuna persistenza, la scrittura è vuota
+    }
+
+    /**
+     * DEMO: nessuna persistenza, la scrittura è vuota.
+     *
+     * @throws DAOException se la scrittura fallisce
+     */
+    protected void scriviConcluso(VerbaleEsame verbale) throws DAOException {
         // DEMO: nessuna persistenza, la scrittura è vuota
     }
 }

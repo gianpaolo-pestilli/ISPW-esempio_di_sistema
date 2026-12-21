@@ -1,9 +1,7 @@
 package verbalizzazione.view;
 
-import verbalizzazione.bean.DecisioneBean;
-import verbalizzazione.bean.PropostaVidimazioneBean;
-import verbalizzazione.exception.ViewException;
+import verbalizzazione.bean.RiepilogoVerbaleBean;
 
 public interface BoundarySegreteria {
-    DecisioneBean richiestaVidimazione(PropostaVidimazioneBean proposta) throws ViewException;
+    void notificaVerbaleDaVidimare(RiepilogoVerbaleBean verbale);
 }

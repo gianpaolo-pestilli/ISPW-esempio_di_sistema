@@ -1,40 +1,19 @@
 package verbalizzazione.view.gui;
 
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
-import verbalizzazione.bean.DecisioneBean;
-import verbalizzazione.bean.PropostaVotoBean;
-import verbalizzazione.exception.BeanException;
-import verbalizzazione.exception.ViewException;
+import javafx.scene.control.Alert;
+import verbalizzazione.bean.RiepilogoVerbaleBean;
 import verbalizzazione.view.BoundaryStudente;
 
-import java.io.IOException;
 
 public class BoundaryStudenteGUI implements BoundaryStudente {
 
-    private static final String FXML_STUDENTE = "studente.fxml";
-
     @Override
-    public DecisioneBean richiestaApprovazione(PropostaVotoBean proposta) throws ViewException {
-        try {
-            FXMLLoader loader = new FXMLLoader(BoundaryStudenteGUI.class.getResource(FXML_STUDENTE));
-            Scene scene = new Scene(loader.load());
-            ControllerGraficoStudente controller = loader.getController();
-            controller.mostraProposta(proposta);
-
-            Stage finestra = new Stage();
-            finestra.setTitle("Area studente");
-            finestra.initModality(Modality.APPLICATION_MODAL);
-            finestra.setScene(scene);
-            finestra.showAndWait();
-
-            DecisioneBean decisione = new DecisioneBean();
-            decisione.setDecisione(controller.sceltaEffettuata());
-            return decisione;
-        } catch (IOException | BeanException e) {
-            throw new ViewException("Impossibile mostrare la schermata dello studente", e);
-        }
+    public void notificaVotoDaApprovare(RiepilogoVerbaleBean verbale) {
+        Alert notifica = new Alert(Alert.AlertType.INFORMATION);
+        notifica.setTitle("Notifica per lo studente " + verbale.getMatricola());
+        notifica.setHeaderText("Nuovo voto da approvare");
+        notifica.setContentText("Corso: " + verbale.getCodiceCorso() + "\nVoto: " + verbale.getVoto()
+                + "\n\nAccedi all'area studente per accettarlo o rifiutarlo.");
+        notifica.show();
     }
 }

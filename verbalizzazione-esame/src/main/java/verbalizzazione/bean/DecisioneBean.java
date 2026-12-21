@@ -1,14 +1,16 @@
-
-
 package verbalizzazione.bean;
 
 import verbalizzazione.exception.BeanException;
 
 public class DecisioneBean {
 
+    private final String matricola;
+    private final String codiceCorso;
     private boolean positiva;
 
-    public DecisioneBean() {
+    public DecisioneBean(String matricola, String codiceCorso) {
+        this.matricola = matricola;
+        this.codiceCorso = codiceCorso;
         this.positiva = false;
     }
 
@@ -19,6 +21,14 @@ public class DecisioneBean {
             case "n" -> this.positiva = false;
             default -> throw new BeanException("Rispondere con s oppure n");
         }
+    }
+
+    public String getMatricola() {
+        return this.matricola;
+    }
+
+    public String getCodiceCorso() {
+        return this.codiceCorso;
     }
 
     public boolean isPositiva() {

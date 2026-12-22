@@ -14,9 +14,7 @@ Il repository raccoglie un caso d'uso modellato secondo il pattern **BCE**
 |------------|----------|
 | Verbalizza esame | `verbalizzazione-esame/` |
 
-Il professore compila il verbale, lo studente accetta o rifiuta il voto, il professore firma
-e la segreteria vidima. L'applicazione si apre sempre come professore: studente e segreteria
-compaiono come schermate aggiuntive che simulano le loro boundary.
+Il professore compila il verbale, lo studente accetta o rifiuta il voto, il professore firma e la segreteria vidima.
 
 ---
 
@@ -28,6 +26,12 @@ compaiono come schermate aggiuntive che simulano le loro boundary.
 - **Eccezioni personalizzate**: ogni strato ha la sua eccezione e si fa *exception chaining*.
 - **Controller applicativo stateless**
 - **Persistenza tramite DAO**: due modalità, *demo* (i dati vivono solo in memoria) e *filesystem* (file CSV).
+
+---
+
+## Diagrammi UML
+
+I diagrammi delle classi si trovano in `UML/`:
 
 ---
 
@@ -51,4 +55,4 @@ Se il file manca o contiene valori non validi, l'applicazione parte in **CLI** c
 > 1. Si esorta, **dove possibile e qualora fossero migliori**, a intraprendere strade diverse da quella mostrata;
 > 2. Il codice non presenta la versione di persistenza realizzata tramite DB;
 > 3. Le schermate realizzate per la versione GUI sono state inserite SOLO per mostrare un altro modo di avvio dell'applicazione, quindi non rispettano in modo sempre rigoroso le regole di leggibilità e coerenza nello stile viste durante il corso;
-> 4. Il codice non presenta test. 
+> 4. Il codice non presenta test.

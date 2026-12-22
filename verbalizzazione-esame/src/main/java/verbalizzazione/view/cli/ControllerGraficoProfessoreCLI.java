@@ -1,6 +1,7 @@
 package verbalizzazione.view.cli;
 
 import verbalizzazione.bean.EsitoBean;
+import verbalizzazione.bean.ProfessoreBean;
 import verbalizzazione.bean.RiepilogoVerbaleBean;
 import verbalizzazione.bean.VerbaleBean;
 import verbalizzazione.controller.VerbalizzazioneEsameController;
@@ -43,6 +44,12 @@ public class ControllerGraficoProfessoreCLI {
         }
     }
 
+    private ProfessoreBean professore() throws BeanException {
+        ProfessoreBean professore = new ProfessoreBean();
+        professore.setCodiceProfessore(this.verbaleInCorso.getCodiceProfessore());
+        return professore;
+    }
+
     private Schermata schermataCodiceDocente() {
         this.view.mostraIntestazione("VERBALIZZAZIONE ESAMI");
         String codice = this.view.chiedi("Codice docente (0 per tornare alla scelta del ruolo):");
@@ -52,7 +59,7 @@ public class ControllerGraficoProfessoreCLI {
         try {
             this.verbaleInCorso.setCodiceProfessore(codice);
             // Primo passo del professore: chiedere i suoi verbali da firmare verifica anche il codice
-            new VerbalizzazioneEsameController().verbaliDaFirmare(this.verbaleInCorso);
+            new VerbalizzazioneEsameController().verbaliDaFirmare(professore());
             return Schermata.MENU;
         } catch (BeanException | ControllerException e) {
             this.view.mostraErrore(e.getMessage());
@@ -120,8 +127,8 @@ public class ControllerGraficoProfessoreCLI {
         VerbalizzazioneEsameController controller = new VerbalizzazioneEsameController();
         List<RiepilogoVerbaleBean> verbali;
         try {
-            verbali = controller.verbaliDaFirmare(this.verbaleInCorso);
-        } catch (ControllerException e) {
+            verbali = controller.verbaliDaFirmare(professore());
+        } catch (BeanException | ControllerException e) {
             this.view.mostraErrore(e.getMessage());
             return Schermata.MENU;
         }

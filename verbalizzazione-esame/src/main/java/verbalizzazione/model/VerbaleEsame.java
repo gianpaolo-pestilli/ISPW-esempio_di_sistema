@@ -15,7 +15,7 @@ public class VerbaleEsame {
         this.studente = studente;
         this.corso = corso;
         this.verbalizzante = verbalizzante;
-        this.voto = voto;
+        this.voto = new Voto(voto);
         this.votoAccettato = false;
         this.firma = "";                 // il professore non ha ancora firmato
         this.vidimato = false;
@@ -25,7 +25,7 @@ public class VerbaleEsame {
         this.studente = studente;
         this.corso = corso;
         this.verbalizzante = verbalizzante;
-        this.voto = voto;
+        this.voto = new Voto(voto);
         this.votoAccettato = true;
         this.firma = firma;
         this.vidimato = true;
@@ -47,7 +47,7 @@ public class VerbaleEsame {
         this.vidimato = true;
     }
 
-    // A che punto è il verbale nel caso d'uso
+    // A che punto è il verbale
     public boolean inAttesaDiDecisione() {
         return !this.votoAccettato;
     }
@@ -73,7 +73,7 @@ public class VerbaleEsame {
     }
 
     public boolean riguarda(String matricola, String codiceCorso) {
-        return this.studente.matricola().equals(matricola) && this.corso.codice().equals(codiceCorso);
+        return riguardaStudente(matricola) && this.corso.codice().equals(codiceCorso);
     }
 
     public String contenutoDaFirmare() {

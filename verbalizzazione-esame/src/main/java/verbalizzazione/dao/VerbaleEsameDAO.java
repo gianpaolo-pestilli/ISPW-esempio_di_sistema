@@ -45,23 +45,22 @@ public class VerbaleEsameDAO {
     }
 
     public List<VerbaleEsame> getAll() throws DAOException {
-        if (!this.conclusiCaricati) {
-            caricaConclusi();
-            this.conclusiCaricati = true;
-        }
-        return this.verbaliConclusi;
+        assicuraConclusiCaricati();
+        return new ArrayList<>(this.verbaliConclusi);
     }
 
     public void aggiorna(VerbaleEsame verbale) throws DAOException {
         assicuraInLavorazioneCaricati();
-        if (this.verbaliInLavorazione.contains(verbale)) {
-            scriviInLavorazione();
+        if (!this.verbaliInLavorazione.contains(verbale)) {
+            throw new DAOException("Il verbale da aggiornare non è tra quelli in lavorazione");
         }
+        scriviInLavorazione();
     }
 
 
     public void salva(VerbaleEsame verbale) throws DAOException {
         assicuraInLavorazioneCaricati();
+        assicuraConclusiCaricati();
         this.verbaliInLavorazione.remove(verbale);
         this.verbaliConclusi.add(verbale);
         scriviConcluso(verbale);
@@ -72,6 +71,13 @@ public class VerbaleEsameDAO {
         assicuraInLavorazioneCaricati();
         this.verbaliInLavorazione.remove(verbale);
         scriviInLavorazione();
+    }
+
+    private void assicuraConclusiCaricati() throws DAOException {
+        if (!this.conclusiCaricati) {
+            caricaConclusi();
+            this.conclusiCaricati = true;
+        }
     }
 
     private void assicuraInLavorazioneCaricati() throws DAOException {

@@ -2,6 +2,7 @@ package verbalizzazione.controller;
 
 import verbalizzazione.bean.DecisioneBean;
 import verbalizzazione.bean.EsitoBean;
+import verbalizzazione.bean.ProfessoreBean;
 import verbalizzazione.bean.RiepilogoVerbaleBean;
 import verbalizzazione.bean.StudenteBean;
 import verbalizzazione.bean.VerbaleBean;
@@ -28,6 +29,12 @@ public class VerbalizzazioneEsameController {
                             + datiVerbale.getMatricola() + " e il corso " + datiVerbale.getCodiceCorso());
                 }
             }
+            for (VerbaleEsame verbale : verbaleDAO.getAll()) {
+                if (verbale.riguarda(datiVerbale.getMatricola(), datiVerbale.getCodiceCorso())) {
+                    throw new ControllerException("L'esame è già stato verbalizzato per lo studente "
+                            + datiVerbale.getMatricola() + " e il corso " + datiVerbale.getCodiceCorso());
+                }
+            }
             VerbaleEsame verbale = verbaleDAO.creaVerbale(datiVerbale.getCodiceProfessore(), datiVerbale.getMatricola(),
                     datiVerbale.getCodiceCorso(), datiVerbale.getVoto());
             BoundaryFactory.getInstance().creaBoundaryStudente().notificaVotoDaApprovare(riepilogo(verbale));
@@ -37,13 +44,13 @@ public class VerbalizzazioneEsameController {
         }
     }
 
-    public List<RiepilogoVerbaleBean> verbaliDaFirmare(VerbaleBean datiProfessore) throws ControllerException {
+    public List<RiepilogoVerbaleBean> verbaliDaFirmare(ProfessoreBean professore) throws ControllerException {
         try {
             // Se il codice non esiste, il DAO lancia l'eccezione
-            DAOFactory.getInstance().creaProfessoreDAO().getByCodice(datiProfessore.getCodiceProfessore());
+            DAOFactory.getInstance().creaProfessoreDAO().getByCodice(professore.getCodiceProfessore());
             List<RiepilogoVerbaleBean> risultato = new ArrayList<>();
             for (VerbaleEsame verbale : DAOFactory.getInstance().creaVerbaleEsameDAO().getAllInLavorazione()) {
-                if (verbale.daFirmare() && verbale.redattoDa(datiProfessore.getCodiceProfessore())) {
+                if (verbale.daFirmare() && verbale.redattoDa(professore.getCodiceProfessore())) {
                     risultato.add(riepilogo(verbale));
                 }
             }

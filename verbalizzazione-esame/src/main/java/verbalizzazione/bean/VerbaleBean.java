@@ -78,10 +78,4 @@ public class VerbaleBean {
         return this.voto;
     }
 
-    public String getVotoDaMostrare() {
-        if (this.voto == VOTO_MASSIMO) {
-            return "30 e lode";
-        }
-        return this.voto + "/30";
-    }
 }

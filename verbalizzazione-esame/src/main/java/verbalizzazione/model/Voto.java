@@ -25,9 +25,6 @@ public class Voto {
         return this.scala;
     }
 
-    public boolean corrisponde(int valutazione, ScaleDiVoti scala) {
-        return this.valutazione == valutazione && this.scala == scala;
-    }
 
     public String descrizione() {
         if (this.scala == ScaleDiVoti.TRENTESIMI && this.valutazione == LODE) {

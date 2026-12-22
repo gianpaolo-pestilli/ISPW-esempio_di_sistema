@@ -5,6 +5,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import verbalizzazione.bean.RiepilogoVerbaleBean;
 import verbalizzazione.controller.VerbalizzazioneEsameController;
+import verbalizzazione.exception.BeanException;
 import verbalizzazione.exception.ControllerException;
 import verbalizzazione.view.Schermata;
 
@@ -33,12 +34,12 @@ public class ControllerGraficoVerbaliDaFirmare extends ControllerGrafico {
     private void aggiornaLista() {
         this.verbaliList.getItems().clear();
         try {
-            this.verbali = new VerbalizzazioneEsameController().verbaliDaFirmare(verbaleInCorso());
+            this.verbali = new VerbalizzazioneEsameController().verbaliDaFirmare(professore());
             for (RiepilogoVerbaleBean verbale : this.verbali) {
                 this.verbaliList.getItems().add("Studente " + verbale.getMatricola() + " - corso "
                         + verbale.getCodiceCorso() + " - voto " + verbale.getVoto());
             }
-        } catch (ControllerException e) {
+        } catch (BeanException | ControllerException e) {
             this.messaggioLabel.setText(e.getMessage());
         }
     }

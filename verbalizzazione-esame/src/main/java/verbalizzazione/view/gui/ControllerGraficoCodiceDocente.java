@@ -27,7 +27,7 @@ public class ControllerGraficoCodiceDocente extends ControllerGrafico {
         try {
             verbaleInCorso().setCodiceProfessore(this.codiceField.getText());
 
-            new VerbalizzazioneEsameController().verbaliDaFirmare(verbaleInCorso());
+            new VerbalizzazioneEsameController().verbaliDaFirmare(professore());
 
             cambiaSchermata(Schermata.MENU);
         } catch (BeanException | ControllerException e) {

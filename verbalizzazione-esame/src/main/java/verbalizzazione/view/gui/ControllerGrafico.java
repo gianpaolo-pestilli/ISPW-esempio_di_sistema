@@ -1,8 +1,10 @@
 package verbalizzazione.view.gui;
 
 import verbalizzazione.bean.EsitoBean;
+import verbalizzazione.bean.ProfessoreBean;
 import verbalizzazione.bean.StudenteBean;
 import verbalizzazione.bean.VerbaleBean;
+import verbalizzazione.exception.BeanException;
 import verbalizzazione.view.Schermata;
 
 import java.io.IOException;
@@ -32,6 +34,12 @@ public abstract class ControllerGrafico {
 
     protected VerbaleBean verbaleInCorso() {
         return this.coordinator.verbaleInCorso();
+    }
+
+    protected ProfessoreBean professore() throws BeanException {
+        ProfessoreBean professore = new ProfessoreBean();
+        professore.setCodiceProfessore(verbaleInCorso().getCodiceProfessore());
+        return professore;
     }
 
     protected StudenteBean studente() {
